@@ -216,7 +216,7 @@ state.victoryShown = true;
 state.mode = 'modal';
 eventIcon.textContent = '💠';
 eventTitle.textContent = 'Abyssal Heart Recovered!';
-eventDesc.textContent = 'You reached the bottom of the Hadal Abyss and brought back its legendary core. Keep diving to complete your full 12-relic Field Log!';
+eventDesc.textContent = 'You reached the 11,000m Challenger Core and brought back its legendary heart. Keep diving to complete your full 12-relic Field Log!';
 eventStats.innerHTML = `
 <div><div class="text-slate-400">Max Depth</div><div class="mono font-bold text-cyan-300 mt-0.5">${state.maxDepth}m</div></div>
 <div><div class="text-slate-400">Relics Found</div><div class="mono font-bold text-fuchsia-300 mt-0.5">${state.discoveredRelics.size}/12</div></div>
@@ -237,7 +237,7 @@ state.sub.pos.set(0, -6, 0);
 state.sub.vel.set(0, 0, 0);
 state.sub.yaw = 0;
 state.sub.pitch = 0;
-state.sub.o2 = 100;
+state.sub.o2 = getMaxO2();
 state.sub.hull = 100;
 state.sub.boost = 100;
 state.sub.invuln = 0;
