@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Abyssal Drift 3D — Underwater Exploration</title>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap');
+* {
+box-sizing: border-box;
+-webkit-tap-highlight-color: transparent;
+user-select: none;
+}
+html, body {
+margin: 0;
+padding: 0;
+width: 100%;
+height: 100%;
+overflow: hidden;
+background: #020814;
+font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+color: #e2f1ff;
+touch-action: none;
+}
+#game-canvas {
+display: block;
+width: 100%;
+height: 100%;
+}
+#overlay-canvas {
+position: fixed;
+inset: 0;
+width: 100%;
+height: 100%;
+pointer-events: none;
+z-index: 15;
+}
+.mono {
+font-family: 'JetBrains Mono', monospace;
+}
+.glass {
+background: rgba(6, 18, 36, 0.74);
+backdrop-filter: blur(12px);
+-webkit-backdrop-filter: blur(12px);
+border: 1px solid rgba(103, 232, 249, 0.24);
+box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+}
+.glass-strong {
+background: rgba(5, 15, 30, 0.92);
+backdrop-filter: blur(16px);
+-webkit-backdrop-filter: blur(16px);
+border: 1px solid rgba(103, 232, 249, 0.32);
+box-shadow: 0 16px 48px rgba(0, 0, 0, 0.65);
+}
+.btn-action {
+transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+.btn-action:active {
+transform: scale(0.94);
+}
+@keyframes pulseSoft {
+0%, 100% { opacity: 1; }
+50% { opacity: 0.45; }
+}
+.animate-pulse-soft {
+animation: pulseSoft 1.4s ease-in-out infinite;
+}
+.scroll-thin::-webkit-scrollbar {
+width: 6px;
+}
+.scroll-thin::-webkit-scrollbar-track {
+background: rgba(255, 255, 255, 0.04);
+border-radius: 999px;
+}
+.scroll-thin::-webkit-scrollbar-thumb {
+background: rgba(103, 232, 249, 0.3);
+border-radius: 999px;
+}
+</style>
+</head>
+<body class="relative w-full h-full overflow-hidden">
+<!-- Three.js WebGL Canvas -->
+<canvas id="game-canvas"></canvas>
+<!-- 2D HUD Projection Overlay (Sonar markers, Buoy beacon, Joystick, Reticle) -->
+<canvas id="overlay-canvas"></canvas>
+<!-- Top HUD -->
+<div id="hud-top" class="pointer-events-none fixed top-3 left-3 right-3 z-20 flex items-start justify-between gap-2 hidden">
+<!-- Left: Sub Vitals -->
+<div class="glass pointer-events-auto rounded-2xl px-3.5 py-2.5 flex flex-col gap-2 min-w-[180px] sm:min-w-[230px]">
+<!-- Oxygen -->
+<div class="flex flex-col gap-1">
+<div class="flex items-center justify-between text-[11px] font-semibold tracking-wider uppercase">
+<span class="text-cyan-300 flex items-center gap-1.5">
+<span class="inline-block w-2 h-2 rounded-full bg-cyan-400"></span>
+O₂ Reserve
+</span>
+<span id="hud-o2-text" class="mono text-cyan-100">100%</span>
+</div>
+<div class="w-full h-2 rounded-full bg-slate-900/90 overflow-hidden border border-cyan-500/20">
+<div id="hud-o2-bar" class="h-full rounded-full bg-gradient-to-r from-cyan-400 to-sky-300 transition-all duration-150" style="width: 100%"></div>
+</div>
+</div>
+<!-- Hull -->
+<div class="flex flex-col gap-1">
+<div class="flex items-center justify-between text-[11px] font-semibold tracking-wider uppercase">
+<span class="text-emerald-300 flex items-center gap-1.5">
+<span class="inline-block w-2 h-2 rounded-full bg-emerald-400"></span>
+Hull
+</span>
+<span id="hud-hull-text" class="mono text-emerald-100">100%</span>
+</div>
+<div class="w-full h-2 rounded-full bg-slate-900/90 overflow-hidden border border-emerald-500/20">
+<div id="hud-hull-bar" class="h-full rounded-full bg-gradient-to-r from-emerald-400 to-teal-300 transition-all duration-150" style="width: 100%"></div>
+</div>
+</div>
+<!-- Boost -->
+<div class="flex items-center gap-2 pt-0.5">
+<span class="text-[10px] font-semibold uppercase tracking-wider text-amber-300/90 w-10">Boost</span>
+<div class="flex-1 h-1.5 rounded-full bg-slate-900/90 overflow-hidden">
+<div id="hud-boost-bar" class="h-full rounded-full bg-amber-400 transition-all duration-75" style="width: 100%"></div>
+</div>
+</div>
+</div>
+<!-- Center: Depth & Biome -->
+<div class="glass pointer-events-auto rounded-2xl px-4 py-2 text-center hidden md:flex flex-col items-center">
+<div id="hud-depth" class="mono text-xl font-bold text-white leading-tight">0m</div>
+<div id="hud-biome" class="text-[11px] font-semibold tracking-widest uppercase text-cyan-300/90">Sunlit Shallows</div>
+<div id="hud-pressure-warn" class="hidden mt-0.5 text-[10px] font-bold uppercase tracking-wider text-rose-400 animate-pulse-soft">
+High Pressure!
+</div>
+</div>
+<!-- Right: Cargo, Credits & Controls -->
+<div class="flex flex-col items-end gap-2 pointer-events-auto">
+<div class="glass rounded-2xl px-3.5 py-2 flex items-center gap-3 sm:gap-4 text-xs">
+<div class="flex flex-col items-end">
+<span class="text-[10px] uppercase tracking-wider text-slate-400">Credits</span>
+<span id="hud-credits" class="mono font-bold text-amber-300 text-sm">0 CR</span>
+</div>
+<div class="w-px h-6 bg-cyan-500/20"></div>
+<div class="flex flex-col items-end">
+<span class="text-[10px] uppercase tracking-wider text-slate-400">Cargo</span>
+<span id="hud-cargo" class="mono font-bold text-cyan-200 text-sm">0/5</span>
+</div>
+<div class="w-px h-6 bg-cyan-500/20 hidden sm:block"></div>
+<div class="hidden sm:flex flex-col items-end">
+<span class="text-[10px] uppercase tracking-wider text-slate-400">Relics</span>
+<span id="hud-relics" class="mono font-bold text-fuchsia-300 text-sm">0/12</span>
+</div>
+</div>
+<!-- Utility Buttons -->
+<div class="flex items-center gap-1.5">
+<button id="btn-dock" type="button" class="hidden btn-action glass rounded-xl px-3 py-1.5 text-xs font-bold text-amber-300 border-amber-400/50 hover:bg-amber-400/20 flex items-center gap-1.5">
+<span>⚓</span>
+<span>Upgrade Bay</span>
+</button>
+<button id="btn-cam" type="button" class="btn-action glass rounded-xl px-2.5 py-1.5 text-xs font-semibold text-cyan-100 hover:bg-cyan-400/15 flex items-center gap-1" title="Toggle 3rd / 1st Person View (C)">
+<span>🎥</span>
+<span id="btn-cam-label" class="hidden sm:inline">3rd</span>
+</button>
+<button id="btn-journal" type="button" class="btn-action glass rounded-xl px-3 py-1.5 text-xs font-semibold text-cyan-100 hover:bg-cyan-400/15 flex items-center gap-1.5" title="Field Log (J)">
+<span>📖</span>
+<span class="hidden sm:inline">Log</span>
+</button>
+<button id="btn-mute" type="button" class="btn-action glass rounded-xl px-2.5 py-1.5 text-xs font-semibold text-cyan-100 hover:bg-cyan-400/15" title="Toggle Sound (M)">
+🔊
+</button>
+<button id="btn-pause" type="button" class="btn-action glass rounded-xl px-2.5 py-1.5 text-xs font-semibold text-cyan-100 hover:bg-cyan-400/15" title="Pause (Esc)">
+⏸
+</button>
+</div>
+</div>
+</div>
+<!-- Mobile Depth Pill -->
+<div id="hud-mobile-depth" class="pointer-events-none fixed top-[116px] left-3 z-20 md:hidden hidden">
+<div class="glass rounded-xl px-2.5 py-1 flex items-center gap-2 text-xs">
+<span id="hud-depth-mobile" class="mono font-bold text-white">0m</span>
+<span class="text-cyan-500/40">•</span>
+<span id="hud-biome-mobile" class="text-[10px] font-semibold uppercase tracking-wider text-cyan-300">Shallows</span>
+</div>
+</div>
+<!-- Toast Notification -->
+<div id="toast-container" class="pointer-events-none fixed top-24 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center gap-2 w-[90%] max-w-sm"></div>
+<!-- Dock Prompt Banner -->
+<div id="dock-banner" class="pointer-events-none fixed bottom-28 sm:bottom-10 left-1/2 -translate-x-1/2 z-20 hidden">
+<div class="glass rounded-full px-4 py-2 flex items-center gap-2.5 border-cyan-400/40">
+<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+<span class="text-xs font-medium text-cyan-100">Docked at Research Buoy — O₂ & Hull Restored</span>
+<button id="btn-dock-banner" type="button" class="pointer-events-auto btn-action rounded-full bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-bold text-xs px-3 py-1">
+Upgrades (E)
+</button>
+</div>
+</div>
+<!-- Touch & On-Screen 3D Controls -->
+<div id="touch-controls" class="fixed bottom-4 right-4 z-20 flex flex-col items-end gap-2.5 hidden">
+<div class="flex items-center gap-2">
+<button id="btn-ascend" type="button" class="btn-action glass w-14 h-12 rounded-2xl flex flex-col items-center justify-center border-sky-400/45 text-sky-200 hover:bg-sky-400/20">
+<span class="text-sm leading-none">▲</span>
+<span class="text-[9px] font-bold uppercase tracking-wider mt-0.5">Up</span>
+</button>
+<button id="btn-descend" type="button" class="btn-action glass w-14 h-12 rounded-2xl flex flex-col items-center justify-center border-sky-400/45 text-sky-200 hover:bg-sky-400/20">
+<span class="text-sm leading-none">▼</span>
+<span class="text-[9px] font-bold uppercase tracking-wider mt-0.5">Dive</span>
+</button>
+</div>
+<div class="flex items-center gap-2.5">
+<button id="btn-sonar" type="button" class="btn-action glass w-16 h-16 rounded-full flex flex-col items-center justify-center border-cyan-400/45 text-cyan-200 hover:bg-cyan-400/20">
+<span class="text-lg leading-none">📡</span>
+<span class="text-[10px] font-bold uppercase tracking-wider mt-1">Sonar</span>
+</button>
+<button id="btn-boost" type="button" class="btn-action glass w-16 h-16 rounded-full flex flex-col items-center justify-center border-amber-400/45 text-amber-200 hover:bg-amber-400/20">
+<span class="text-lg leading-none">⚡</span>
+<span class="text-[10px] font-bold uppercase tracking-wider mt-1">Boost</span>
+</button>
+</div>
+</div>
+<!-- Desktop Controls Hint -->
+<div id="controls-hint" class="pointer-events-none fixed bottom-4 left-4 z-20 hidden lg:flex items-center gap-2 text-[11px] text-cyan-200/80 glass rounded-xl px-3 py-1.5">
+<span><kbd class="px-1.5 py-0.5 rounded bg-white/10 text-white mono text-[10px]">W/S</kbd> Thrust</span>
+<span class="opacity-40">•</span>
+<span><kbd class="px-1.5 py-0.5 rounded bg-white/10 text-white mono text-[10px]">A/D</kbd> Turn</span>
+<span class="opacity-40">•</span>
+<span><kbd class="px-1.5 py-0.5 rounded bg-white/10 text-white mono text-[10px]">R/F</kbd> or <kbd class="px-1.5 py-0.5 rounded bg-white/10 text-white mono text-[10px]">↑/↓</kbd> Depth</span>
+<span class="opacity-40">•</span>
+<span><kbd class="px-1.5 py-0.5 rounded bg-white/10 text-white mono text-[10px]">Space</kbd> Sonar</span>
+<span class="opacity-40">•</span>
+<span><kbd class="px-1.5 py-0.5 rounded bg-white/10 text-white mono text-[10px]">Shift</kbd> Boost</span>
+<span class="opacity-40">•</span>
+<span><kbd class="px-1.5 py-0.5 rounded bg-white/10 text-white mono text-[10px]">C</kbd> Cam</span>
+</div>
+<!-- Title Screen Overlay -->
+<div id="overlay-title" class="fixed inset-0 z-40 flex items-center justify-center p-4 bg-gradient-to-b from-sky-950/45 via-slate-950/65 to-slate-950/85 backdrop-blur-[3px]">
+<div class="glass-strong rounded-3xl p-6 sm:p-8 max-w-md w-full text-center flex flex-col items-center gap-5">
+<div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-cyan-400/25 to-blue-600/30 border border-cyan-300/40 flex items-center justify-center text-3xl shadow-lg shadow-cyan-500/20">
+🤿
+</div>
+<div>
+<div class="text-[11px] font-bold tracking-[0.28em] uppercase text-cyan-300 mb-1">3D Deep Sea Expedition</div>
+<h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">ABYSSAL DRIFT 3D</h1>
+<p class="mt-2.5 text-sm text-slate-300 leading-relaxed">
+Pilot your textured 3D bathysphere through crystal-clear coral reefs, sunken ruins, and pitch-black trenches down to the Hadal Abyss.
+</p>
+</div>
+<div class="w-full grid grid-cols-3 gap-2 text-xs">
+<div class="rounded-xl bg-white/5 border border-white/10 p-2.5">
+<div class="text-cyan-300 font-bold">4 Biomes</div>
+<div class="text-[11px] text-slate-400 mt-0.5">0m to 4,000m</div>
+</div>
+<div class="rounded-xl bg-white/5 border border-white/10 p-2.5">
+<div class="text-fuchsia-300 font-bold">12 Relics</div>
+<div class="text-[11px] text-slate-400 mt-0.5">In 3D space</div>
+</div>
+<div class="rounded-xl bg-white/5 border border-white/10 p-2.5">
+<div class="text-amber-300 font-bold">5 Upgrades</div>
+<div class="text-[11px] text-slate-400 mt-0.5">At surface dock</div>
+</div>
+</div>
+<div class="w-full flex flex-col gap-2.5">
+<button id="btn-start" type="button" class="btn-action w-full py-3.5 rounded-2xl bg-gradient-to-r from-cyan-400 to-sky-400 hover:from-cyan-300 hover:to-sky-300 text-slate-950 font-extrabold text-sm tracking-wide shadow-lg shadow-cyan-500/25">
+LAUNCH 3D DIVE
+</button>
+<p class="text-[11px] text-slate-400">
+W/S Thrust · A/D Turn · R/F or ↑/↓ Depth · Space Sonar · C Camera View
+</p>
+</div>
+</div>
+</div>
+<!-- Upgrade Bay Modal -->
+<div id="modal-upgrades" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
+<div class="glass-strong rounded-3xl w-full max-w-lg max-h-[88vh] flex flex-col overflow-hidden">
+<div class="px-5 py-4 border-b border-cyan-500/20 flex items-center justify-between">
+<div>
+<h2 class="text-lg font-bold text-white flex items-center gap-2">
+<span>⚓</span> Research Buoy — Upgrade Bay
+</h2>
+<p class="text-xs text-slate-400 mt-0.5">O₂ refilled & hull repaired. Spend credits to dive deeper.</p>
+</div>
+<button id="btn-close-upgrades" type="button" class="btn-action w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center text-slate-200 font-bold">
+✕
+</button>
+</div>
+<div class="px-5 py-3 bg-cyan-950/40 border-b border-cyan-500/15 flex items-center justify-between text-sm">
+<span class="text-slate-300">Available Credits</span>
+<span id="upgrade-credits" class="mono font-bold text-amber-300 text-base">0 CR</span>
+</div>
+<div id="upgrade-list" class="p-4 sm:p-5 overflow-y-auto scroll-thin flex flex-col gap-3"></div>
+<div class="px-5 py-3.5 border-t border-cyan-500/20 flex justify-end">
+<button id="btn-resume-from-upgrades" type="button" class="btn-action px-5 py-2.5 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-bold text-xs tracking-wide">
+BACK TO DIVE
+</button>
+</div>
+</div>
+</div>
+<!-- Field Log / Relics Modal -->
+<div id="modal-journal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
+<div class="glass-strong rounded-3xl w-full max-w-xl max-h-[88vh] flex flex-col overflow-hidden">
+<div class="px-5 py-4 border-b border-cyan-500/20 flex items-center justify-between">
+<div>
+<h2 class="text-lg font-bold text-white flex items-center gap-2">
+<span>📖</span> Expedition Field Log
+</h2>
+<p id="journal-subtitle" class="text-xs text-slate-400 mt-0.5">0 of 12 Deep-Sea Relics Discovered</p>
+</div>
+<button id="btn-close-journal" type="button" class="btn-action w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center text-slate-200 font-bold">
+✕
+</button>
+</div>
+<div id="journal-grid" class="p-4 sm:p-5 overflow-y-auto scroll-thin grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+<div class="px-5 py-3.5 border-t border-cyan-500/20 flex items-center justify-between text-xs text-slate-400">
+<span id="journal-max-depth">Deepest Dive: 0m</span>
+<button id="btn-close-journal-bottom" type="button" class="btn-action px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold">
+Close
+</button>
+</div>
+</div>
+</div>
+<!-- Pause Modal -->
+<div id="modal-pause" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
+<div class="glass-strong rounded-3xl p-6 max-w-xs w-full text-center flex flex-col gap-3">
+<h2 class="text-xl font-bold text-white">Dive Paused</h2>
+<p class="text-xs text-slate-400">Take a breather. Your bathysphere is holding depth.</p>
+<button id="btn-resume" type="button" class="btn-action w-full py-2.5 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-bold text-sm">
+Resume Dive
+</button>
+<button id="btn-surface-rescue" type="button" class="btn-action w-full py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-amber-200 font-semibold text-xs">
+Emergency Ascent (Drops Unbanked Cargo)
+</button>
+<button id="btn-new-expedition" type="button" class="btn-action w-full py-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/30 text-rose-200 font-semibold text-xs">
+Reset Full Expedition
+</button>
+</div>
+</div>
+<!-- Emergency / Victory Modal -->
+<div id="modal-event" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+<div class="glass-strong rounded-3xl p-6 sm:p-7 max-w-sm w-full text-center flex flex-col items-center gap-4">
+<div id="event-icon" class="text-4xl">🚨</div>
+<div>
+<h2 id="event-title" class="text-xl font-extrabold text-white">Emergency Ascent</h2>
+<p id="event-desc" class="text-sm text-slate-300 mt-1.5 leading-relaxed"></p>
+</div>
+<div id="event-stats" class="w-full rounded-2xl bg-white/5 border border-white/10 p-3 text-xs flex justify-around"></div>
+<button id="btn-event-primary" type="button" class="btn-action w-full py-3 rounded-2xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-extrabold text-sm">
+Continue Expedition
+</button>
+</div>
+</div>
+<script src="js/textures.js"></script>
+<script src="js/world.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/engine.js"></script>
+</body>
+</html>
