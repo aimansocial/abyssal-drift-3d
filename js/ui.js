@@ -62,11 +62,21 @@ hudHullBar.className = `h-full rounded-full transition-all duration-150 ${
 hullPct < 30 ? 'bg-gradient-to-r from-rose-500 to-orange-400' : 'bg-gradient-to-r from-emerald-400 to-teal-300'
 }`;
 hudBoostBar.style.width = `${Math.max(0, Math.min(100, state.sub.boost))}%`;
-hudDepth.textContent = `${depth.toLocaleString()}m`;
-hudBiome.textContent = biome.name;
-hudDepthMobile.textContent = `${depth.toLocaleString()}m`;
-hudBiomeMobile.textContent = biome.name;
+hudDepth.textContent = state.sub.surfaced ? '0m · Surface' : `${depth.toLocaleString()}m`;
+hudBiome.textContent = state.sub.surfaced ? 'Open Ocean Surface' : biome.name;
+hudDepthMobile.textContent = state.sub.surfaced ? 'Surface' : `${depth.toLocaleString()}m`;
+hudBiomeMobile.textContent = state.sub.surfaced ? 'Fresh Air' : biome.name;
 hudPressureWarn.classList.toggle('hidden', !overPressure);
+if (hudSurfaceBadge) hudSurfaceBadge.classList.toggle('hidden', !state.sub.surfaced);
+if (hudThreatWarn) {
+  hudThreatWarn.textContent = state.threatAlert;
+  hudThreatWarn.classList.toggle('hidden', !state.threatAlert);
+}
+if (hudThreatMobile) {
+  hudThreatMobile.textContent = state.threatAlert;
+  hudThreatMobile.classList.toggle('hidden', !state.threatAlert);
+}
+if (inkOverlay) inkOverlay.style.opacity = state.inkBlind > 0 ? Math.min(0.92, state.inkBlind * 0.55).toFixed(2) : '0';
 hudCredits.textContent = `${state.credits.toLocaleString()} CR`;
 hudCargo.textContent = `${state.cargo.length}/${getCargoCap()}`;
 hudRelics.textContent = `${state.discoveredRelics.size}/${RELIC_CATALOG.length}`;
