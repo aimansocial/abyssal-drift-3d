@@ -4,6 +4,7 @@
   "description": "3D Deep-Sea Underwater Exploration Game",
   "start_url": "./index.html",
   "display": "fullscreen",
+  "orientation": "landscape",
   "background_color": "#020617",
   "theme_color": "#020617"
 }
