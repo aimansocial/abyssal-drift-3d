@@ -1,0 +1,15 @@
+{
+  "name": "abyssal-drift-3d",
+  "version": "1.0.0",
+  "description": "Abyssal Drift 3D - Underwater Exploration Game for Android and Web",
+  "scripts": {
+    "build:web": "rm -rf www && mkdir -p www && cp index.html manifest.json www/ && cp -r js www/"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/core": "^6.1.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2"
+  }
+}
