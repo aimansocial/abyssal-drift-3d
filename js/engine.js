@@ -921,11 +921,11 @@ renderer.setPixelRatio(dpr);
 renderer.setSize(W, H);
 camera.aspect = W / H;
 camera.updateProjectionMatrix();
-overlayCanvas.width = Math.loor(W * dpr);
+overlayCanvas.width = Math.floor(W * dpr);
 overlayCanvas.height = Math.floor(H * dpr);
 octx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
-if (window.visualViewport) {window.visualViewport.addEventListener('resize', resize);}
+if (window.visualViewport) window.visualViewport.addEventListener('resize', resize);
 function loop(now) {
 const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
 lastTime = now;
