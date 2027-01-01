@@ -276,27 +276,42 @@ else if (state.mode === 'paused' || state.mode === 'modal') closeModals();
 }
 });
 window.addEventListener('keyup', e => { keys[e.code] = false; });
-canvas.addEventListener('touchstart', e => {
+const joyZone = document.getElementById('joy-zone');
+const joyKnob = document.getElementById('joy-knob');
+const joyHint = document.getElementById('joy-hint');
+function updateJoyVisual() {
+if (!joyKnob) return;
+const maxPx = 38;
+joyKnob.style.transform = `translate(${touchJoy.dx * maxPx}px, ${touchJoy.dy * maxPx}px)`;
+if (joyHint) joyHint.style.opacity = touchJoy.active ? '0' : '1';
+}
+function handleJoyStart(e, fromPad) {
 if (state.mode !== 'playing') return;
+if (e.cancelable) e.preventDefault();
 sound.init();
 for (const t of e.changedTouches) {
-if (t.clientX < W * 0.62 && !touchJoy.active) {
+if (!touchJoy.active && (fromPad || t.clientX < W * 0.58)) {
 touchJoy.active = true;
 touchJoy.id = t.identifier;
+if (fromPad && joyZone) {
+const r = joyZone.getBoundingClientRect();
+touchJoy.startX = r.left + r.width / 2;
+touchJoy.startY = r.top + r.height / 2;
+updateJoyMove(t.clientX, t.clientY);
+} else {
 touchJoy.startX = t.clientX;
 touchJoy.startY = t.clientY;
 touchJoy.dx = 0;
 touchJoy.dy = 0;
 }
+updateJoyVisual();
 }
-}, { passive: true });
-canvas.addEventListener('touchmove', e => {
-if (!touchJoy.active) return;
-for (const t of e.changedTouches) {
-if (t.identifier === touchJoy.id) {
-const maxDist = 50;
-const rx = t.clientX - touchJoy.startX;
-const ry = t.clientY - touchJoy.startY;
+}
+}
+function updateJoyMove(cx, cy) {
+const maxDist = 44;
+const rx = cx - touchJoy.startX;
+const ry = cy - touchJoy.startY;
 const dist = Math.hypot(rx, ry);
 if (dist > 4) {
 const c = Math.min(dist, maxDist) / maxDist;
@@ -306,9 +321,17 @@ touchJoy.dy = (ry / dist) * c;
 touchJoy.dx = 0;
 touchJoy.dy = 0;
 }
+updateJoyVisual();
+}
+function handleJoyMove(e) {
+if (!touchJoy.active) return;
+if (e.cancelable) e.preventDefault();
+for (const t of e.changedTouches) {
+if (t.identifier === touchJoy.id) {
+updateJoyMove(t.clientX, t.clientY);
 }
 }
-}, { passive: true });
+}
 function endTouch(e) {
 for (const t of e.changedTouches) {
 if (t.identifier === touchJoy.id) {
@@ -316,11 +339,20 @@ touchJoy.active = false;
 touchJoy.id = null;
 touchJoy.dx = 0;
 touchJoy.dy = 0;
+updateJoyVisual();
 }
 }
 }
-canvas.addEventListener('touchend', endTouch, { passive: true });
-canvas.addEventListener('touchcancel', endTouch, { passive: true });
+if (joyZone) {
+joyZone.addEventListener('touchstart', e => handleJoyStart(e, true), { passive: false });
+joyZone.addEventListener('touchmove', handleJoyMove, { passive: false });
+joyZone.addEventListener('touchend', endTouch, { passive: false });
+joyZone.addEventListener('touchcancel', endTouch, { passive: false });
+}
+canvas.addEventListener('touchstart', e => handleJoyStart(e, false), { passive: false });
+canvas.addEventListener('touchmove', handleJoyMove, { passive: false });
+canvas.addEventListener('touchend', endTouch, { passive: false });
+canvas.addEventListener('touchcancel', endTouch, { passive: false });
 document.getElementById('btn-start').addEventListener('click', () => {
 sound.init();
 overlayTitle.classList.add('hidden');
@@ -348,11 +380,13 @@ triggerEmergencyAscent('Manual emergency ballast activated.');
 });
 document.getElementById('btn-new-expedition').addEventListener('click', resetExpedition);
 document.getElementById('btn-event-primary').addEventListener('click', closeModals);
-document.getElementById('btn-sonar').addEventListener('click', triggerSonar);
+const btnSonarEl = document.getElementById('btn-sonar');
+btnSonarEl.addEventListener('touchstart', e => { e.preventDefault(); triggerSonar(); }, { passive: false });
+btnSonarEl.addEventListener('click', triggerSonar);
 function bindHoldBtn(id, setter) {
 const el = document.getElementById(id);
-el.addEventListener('touchstart', e => { e.preventDefault(); setter(true); }, { passive: false });
-el.addEventListener('touchend', () => setter(false));
+el.addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); sound.init(); setter(true); }, { passive: false });
+el.addEventListener('touchend', e => { e.preventDefault(); setter(false); }, { passive: false });
 el.addEventListener('touchcancel', () => setter(false));
 el.addEventListener('mousedown', () => setter(true));
 window.addEventListener('mouseup', () => setter(false));
