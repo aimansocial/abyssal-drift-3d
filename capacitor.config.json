@@ -1,0 +1,9 @@
+{
+  "appId": "com.aimansocial.abyssaldrift3d",
+  "appName": "Abyssal Drift 3D",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#020617",
+    "allowMixedContent": true
+  }
+}
