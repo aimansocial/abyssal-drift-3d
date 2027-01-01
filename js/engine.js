@@ -441,7 +441,4 @@ window.onload = () => {
 generateWorld();
 resize();
 lastTime = performance.now();
-if (rafId) invalid = false;
-if (rafId) cancelAnimationFrame(rafId);
-rafId = requestAnimationFrame(loop);
-};
+if (rafId) invalid;
