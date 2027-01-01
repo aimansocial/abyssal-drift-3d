@@ -132,6 +132,64 @@ class SoundEngine {
     osc.start(now);
     osc.stop(now + 0.25);
   }
+  playSplash() {
+    if (this.muted || !this.ctx) return;
+    const now = this.ctx.currentTime;
+    const bufSize = Math.floor(this.ctx.sampleRate * 0.32);
+    const buf = this.ctx.createBuffer(1, bufSize, this.ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < bufSize; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufSize * 0.38));
+    }
+    const noise = this.ctx.createBufferSource();
+    noise.buffer = buf;
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(680, now);
+    filter.frequency.exponentialRampToValueAtTime(240, now + 0.3);
+    const gain = this.ctx.createGain();
+    gain.gain.setValueAtTime(0.16, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+    noise.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.ctx.destination);
+    noise.start(now);
+  }
+  playThreatWarning(kind = 'shark') {
+    if (this.muted || !this.ctx) return;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    if (kind === 'emp') {
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(520, now);
+      osc.frequency.exponentialRampToValueAtTime(110, now + 0.28);
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+    } else if (kind === 'screech') {
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(860, now);
+      osc.frequency.exponentialRampToValueAtTime(290, now + 0.45);
+      gain.gain.setValueAtTime(0.09, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+    } else if (kind === 'leviathan') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(76, now);
+      osc.frequency.exponentialRampToValueAtTime(38, now + 0.65);
+      gain.gain.setValueAtTime(0.14, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.68);
+    } else {
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(130, now);
+      osc.frequency.exponentialRampToValueAtTime(68, now + 0.26);
+      gain.gain.setValueAtTime(0.09, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+    }
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.7);
+  }
   playUpgrade() {
     if (this.muted || !this.ctx) return;
     const now = this.ctx.currentTime;
@@ -432,7 +490,7 @@ function createTextures(maxAniso = 16) {
     const drawVein = (pts, color, glowColor, width) => {
       g.save();
       g.shadowBlur = 16;
-      g.shadowColor = glowColor;
+      g.shadowColor = glowColor,
       g.strokeStyle = color;
       g.lineWidth = width;
       g.beginPath();
@@ -480,5 +538,40 @@ function createTextures(maxAniso = 16) {
     g.fillText('DOCK', 310, s * 0.51);
   }, 1, 1, maxAniso);
 
-  return { subHullTex, subHullBump, rockTex, rockBump, ruinTex, seabedTex, waterTex, buoyTex };
+  // 1024x512 Sunlit Ocean Sky Dome Texture (visible when breaching the water surface)
+  const skyTex = makeTexture(1024, (g, s) => {
+    const grad = g.createLinearGradient(0, 0, 0, s);
+    grad.addColorStop(0.0, '#0c4a6e');
+    grad.addColorStop(0.24, '#0284c7');
+    grad.addColorStop(0.46, '#7dd3fc');
+    grad.addColorStop(0.51, '#e0f2fe');
+    grad.addColorStop(0.56, '#0d7a9c');
+    grad.addColorStop(1.0, '#042f4b');
+    g.fillStyle = grad;
+    g.fillRect(0, 0, s, s);
+    // Soft sunlit cloud wisps in upper hemisphere
+    for (let i = 0; i < 65; i++) {
+      const cx = (i * 179 + (i % 7) * 41) % s;
+      const cy = s * (0.14 + ((i * 53) % 30) * 0.011);
+      const rx = 42 + (i % 6) * 26;
+      const ry = 10 + (i % 4) * 7;
+      const cg = g.createRadialGradient(cx, cy, 4, cx, cy, rx);
+      cg.addColorStyle: cg.addColorStop(0, 'rgba(255, 255, 255, 0.34)');
+      cg.addColorStop(0.6, 'rgba(224, 242, 254, 0.14)');
+      cg.addColorStop(1, 'rgba(224, 242, 254, 0)');
+      g.fillStyle = cg;
+      g.beginPath();
+      g.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+      g.fill();
+    }
+    // Warm sun glow near horizon
+    const sunGrad = g.createRadialGradient(s * 0.28, s * 0.34, 8, s * 0.28, s * 0.34, 150);
+    sunGrad.addColorStop(0, 'rgba(255, 253, 235, 0.95)');
+    sunGrad.addColorStop(0.25, 'rgba(254, 240, 138, 0.45)');
+    sunGrad.addColorStop(1, 'rgba(254, 240, 138, 0)');
+    g.fillStyle = sunGrad;
+    g.fillRect(0, 0, s, s * 0.55);
+  }, 1, 1, maxAniso);
+
+  return { subHullTex, subHullBump, rockTex, rockBump, ruinTex, seabedTex, waterTex, buoyTex, skyTex };
 }
