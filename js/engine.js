@@ -412,6 +412,7 @@ octx.stroke();
 octx.fillStyle = 'rgba(103, 232, 249, 0.8)';
 octx.beginPath();
 octx.arc(touchJoy.startX + touchJoy.dx * 48, touchJoy.startY + touchJoy.dy * 48, 18, 0, Math.PI * 2);
+octx.fill();
 octx.restore();
 }
 }
