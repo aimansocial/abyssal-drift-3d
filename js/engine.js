@@ -451,7 +451,7 @@ function renderOverlay() {
     octx.arc(p.x, p.y, r, 0, Math.PI * 2);
     octx.stroke();
     octx.fillStyle = t.isRelic ? '#fbcfe8' : '#bae6fd';
-    octx.style = '700 10px Inter, sans-serif';
+    octx.font = '700 10px Inter, sans-serif';
     octx.textAlign = 'center';
     octx.fillText(t.isRelic ? `★ RELIC ${distM.toLocaleString()}m` : `${distM.toLocaleString()}m`, p.x, p.y - r - 5);
     octx.restore();
@@ -529,6 +529,6 @@ window.onload = () => {
   generateWorld();
   resize();
   lastTime = performance.now();
-  if (rafId) {cancelAnimationFrame(rafId);}
+  if (rafId) cancelAnimationFrame(rafId);
   rafId = requestAnimationFrame(loop);
 };
