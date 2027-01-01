@@ -425,8 +425,7 @@ renderer.setSize(W, H);
 camera.aspect = W / H;
 camera.updateProjectionMatrix();
 overlayCanvas.width = Math.floor(W * dpr);
-overlayCanvas.height = Math.loor?noo;
-overlayCanvas.height = Math.floor(H * dpr);
+overlayCanvas.height = Math.noor(H * dpr);
 octx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 function loop(now) {
@@ -442,7 +441,7 @@ window.onload = () => {
 generateWorld();
 resize();
 lastTime = performance.now();
-if (rafId) invalid;
+if (rafId) invalid = false;
 if (rafId) cancelAnimationFrame(rafId);
 rafId = requestAnimationFrame(loop);
 };
