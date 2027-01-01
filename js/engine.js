@@ -412,14 +412,14 @@ octx.stroke();
 octx.fillStyle = 'rgba(103, 232, 249, 0.8)';
 octx.beginPath();
 octx.arc(touchJoy.startX + touchJoy.dx * 48, touchJoy.startY + touchJoy.dy * 48, 18, 0, Math.PI * 2);
-octx.fill();
 octx.restore();
 }
 }
 function resize() {
-W = window.innerWidth;
-H = window.innerHeight;
-const dpr = Math.min(window.devicePixelRatio || 1, 2);
+W = (window.visualViewport && window.visualViewport.width) || window.innerWidth;
+H = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
+const maxDpr = W < 768 ? 1.5 : 2;
+const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
 renderer.setPixelRatio(dpr);
 renderer.setSize(W, H);
 camera.aspect = W / H;
@@ -428,6 +428,7 @@ overlayCanvas.width = Math.floor(W * dpr);
 overlayCanvas.height = Math.floor(H * dpr);
 octx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
+if (window.visualViewport) window.visualViewport.addEventListener('resize', resize);
 function loop(now) {
 const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
 lastTime = now;
