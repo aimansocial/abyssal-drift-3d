@@ -1,1 +1,1 @@
-(()=>{const f=["js/e1.js","js/e2.js","js/e3.js","js/e4.js","js/e5.js","js/e6.js","js/e7.js"];let i=0;const n=()=>{if(i>=f.length)return;const s=document.createElement("script");s.src=f[i++];s.onload=n;document.head.appendChild(s)};n()})();
+(function(){var m=['u1','u2','u3','u4','e1','e2','e3','e4','e5','e6','e7'],i=0;function n(){if(i>=m.length)return;var s=document.createElement('script');s.src='js/'+m[i++]+'.js';s.onload=n;document.body.appendChild(s);}n();})();
