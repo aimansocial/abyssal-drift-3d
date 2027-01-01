@@ -490,7 +490,7 @@ function createTextures(maxAniso = 16) {
     const drawVein = (pts, color, glowColor, width) => {
       g.save();
       g.shadowBlur = 16;
-      g.shadowColor = glowColor,
+      g.shadowColor = glowColor;
       g.strokeStyle = color;
       g.lineWidth = width;
       g.beginPath();
@@ -556,7 +556,7 @@ function createTextures(maxAniso = 16) {
       const rx = 42 + (i % 6) * 26;
       const ry = 10 + (i % 4) * 7;
       const cg = g.createRadialGradient(cx, cy, 4, cx, cy, rx);
-      cg.addColorStyle: cg.addColorStop(0, 'rgba(255, 255, 255, 0.34)');
+      cg.addColorStop(0, 'rgba(255, 255, 255, 0.34)');
       cg.addColorStop(0.6, 'rgba(224, 242, 254, 0.14)');
       cg.addColorStop(1, 'rgba(224, 242, 254, 0)');
       g.fillStyle = cg;
