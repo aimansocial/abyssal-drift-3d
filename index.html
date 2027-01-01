@@ -298,5 +298,85 @@ Left Stick: Move & Turn · Up/Dive: Depth · Sonar & Boost on Right
 <!-- Upgrade Bay Modal -->
 <div id="modal-upgrades" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
 <div class="glass-strong rounded-3xl width-full w-full max-w-lg max-h-[88vh] flex flex-col overflow-hidden">
+<div class="px-5 py-4 border-b border-cyan-500/20 flex items-center justify-between">
+<div>
+<h2 class="text-lg font-bold text-white flex items-center gap-2">
+<span>⚓</span> Research Buoy — Upgrade Bay
+</h2>
+<p class="text-xs text-slate-400 mt-0.5">O₂ refilled & hull repaired. Spend credits to dive deeper.</p>
+</div>
+<button id="btn-close-upgrades" type="button" class="btn-action w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center text-slate-200 font-bold">
+╕
+</button>
+</div>
+<div class="px-5 py-3 bg-cyan-950/40 border-b border-cyan-500/15 flex items-center justify-between text-sm">
+<span class="text-slate-300">Available Credits</span>
+<span id="upgrade-credits" class="mono font-bold text-amber-300 text-base">0 CR</span>
+</div>
+<div id="upgrade-list" class="p-4 sm:p-5 overflow-y-auto scroll-thin flex flex-col gap-3"></div>
+<div class="px-5 py-3.5 border-t border-cyan-500/20 flex justify-end">
+<button id="btn-resume-from-upgrades" type="button" class="btn-action px-5 py-2.5 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-bold text-xs tracking-wide">
+BACK TO DIVE
+</button>
 </div>
 </div>
+</div>
+<!-- Field Log / Relics Modal -->
+<div id="modal-journal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
+<div class="glass-strong rounded-3xl w-full max-w-xl max-h-[88vh] flex flex-col overflow-hidden">
+<div class="px-5 py-4 border-b border-cyan-500/20 flex items-center justify-between">
+<div>
+<h2 class="text-lg font-bold text-white flex items-center gap-2">
+<span>📖</span> Expedition Field Log
+</h2>
+<p id="journal-subtitle" class="text-xs text-slate-400 mt-0.5">0 of 12 Deep-Sea Relics Discovered</p>
+</div>
+<button id="btn-close-journal" type="button" class="btn-action w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center text-slate-200 font-bold">
+✕
+</button>
+</div>
+<div id="journal-grid" class="p-4 sm:p-5 overflow-y-auto scroll-thin grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+<div class="px-5 py-3.5 border-t border-cyan-500/20 flex items-center justify-between text-xs text-slate-400">
+<span id="journal-max-depth">Deepest Dive: 0m</span>
+<button id="btn-close-journal-bottom" type="button" class="btn-action px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold">
+Close
+</button>
+</div>
+</div>
+</div>
+<!-- Pause Modal -->
+<div id="modal-pause" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
+<div class="glass-strong rounded-3xl p-6 max-w-xs w-full text-center flex flex-col gap-3">
+<h2 class="text-xl font-bold text-white">Dive Paused</h2>
+<p class="text-xs text-slate-400">Take a breather. Your bathysphere is holding depth.</p>
+<button id="btn-resume" type="button" class="btn-action w-full py-2.5 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-bold text-sm">
+Resume Dive
+</button>
+<button id="btn-surface-rescue" type="button" class="btn-action w-full py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-amber-200 font-semibold text-xs">
+Emergency Ascent (Drops Unbanked Cargo)
+</button>
+<button id="btn-new-expedition" type="button" class="btn-action w-full py-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/30 text-rose-200 font-semibold text-xs">
+Reset Full Expedition
+</button>
+</div>
+</div>
+<!-- Emergency / Victory Modal -->
+<div id="modal-event" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+<div class="glass-strong rounded-3xl p-6 sm:p-7 max-w-sm w-full text-center flex flex-col items-center gap-4">
+<div id="event-icon" class="text-4xl">🚨</div>
+<div>
+<h2 id="event-title" class="text-xl font-extrabold text-white">Emergency Ascent</h2>
+<p id="event-desc" class="text-sm text-slate-300 mt-1.5 leading-relaxed"></p>
+</div>
+<div id="event-stats" class="w-full rounded-2xl bg-white/5 border border-white/10 p-3 text-xs flex justify-around"></div>
+<button id="btn-event-primary" type="button" class="btn-action w-full py-3 rounded-2xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-extrabold text-sm">
+Continue Expedition
+</button>
+</div>
+</div>
+<script src="js/textures.js"></script>
+<script src="js/world.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/engine.js"></script>
+</body>
+</html>
