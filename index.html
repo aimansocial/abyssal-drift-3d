@@ -51,7 +51,7 @@ html, body {
 }
 .glass-strong {
   background: linear-gradient(160deg, rgba(5, 18, 38, 0.94), rgba(2, 9, 20, 0.96));
-  backdop-filter: blur(18px);
+  backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
   border: 1px solid rgba(56, 189, 248, 0.36);
   box-shadow: 0 20px 56px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(186, 230, 253, 0.14);
@@ -61,7 +61,7 @@ html, body {
 }
 .btn-action:active { transform: scale(0.93); }
 @keyframes pulseSoft {
-  0%, 100  { opacity: 1; }
+  0%, 100% { opacity: 1; }
   50% { opacity: 0.45; }
 }
 .animate-pulse-soft { animation: pulseSoft 1.4s ease-in-out infinite; }
@@ -95,6 +95,8 @@ html, body {
 <canvas id="game-canvas"></canvas>
 <canvas id="overlay-canvas"></canvas>
 <div id="ink-overlay" class="pointer-events-none fixed inset-0 z-10 opacity-0 transition-opacity duration-300" style="background: radial-gradient(circle at 50% 50%, rgba(15, 5, 28, 0.35) 10%, rgba(6, 2, 18, 0.88) 72%, rgba(2, 1, 10, 0.96) 100%);"></div>
+<div id="depth-vignette" class="pointer-events-none fixed inset-0 z-10 opacity-20 transition-opacity duration-300" style="background: radial-gradient(circle at 50% 50%, rgba(2, 8, 20, 0) 54%, rgba(2, 10, 24, 0.55) 86%, rgba(1, 5, 14, 0.84) 100%);"></div>
+<div id="feel-flash" class="pointer-events-none fixed inset-0 z-25 opacity-0" style="background: rgba(56, 189, 248, 0.25);"></div>
 
 <!-- Top Dive Computer HUD -->
 <div id="hud-top" class="pointer-events-none fixed top-2.5 left-2.5 right-2.5 z-20 flex items-start justify-between gap-2 hidden">
@@ -222,7 +224,7 @@ html, body {
 <div id="dock-banner" class="pointer-events-none fixed top-[134px] sm:top-auto sm:bottom-10 left-1/2 -translate-x-1/2 z-20 w-[92%] max-w-md flex justify-center hidden">
   <div class="glass rounded-full px-3 sm:px-4 py-1.5 sm:py-2 flex items-center gap-2 border-cyan-400/45">
     <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
-    <span class="text-[11px] sm:text-xs font-medium text-cyan-100 truncate">At Dive Boat — O₂ Full & Suit Repaired</span>
+    <span class="text-[11px] sm:text-xs font-medium text-cyan-100 truncate">At Dive Boat — O₂ Full & Suit Repaired</span>
     <button id="btn-dock-banner" type="button" class="pointer-events-auto btn-action shrink-0 rounded-full bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-bold text-[11px] sm:text-xs px-3 py-1">Gear Shop</button>
   </div>
 </div>
@@ -231,7 +233,7 @@ html, body {
 <div id="touch-controls" class="pointer-events-none fixed inset-x-0 bottom-0 z-20 p-3.5 pb-[max(0.9rem,env(safe-area-inset-bottom))] flex items-end justify-between hidden">
   <div id="joy-zone" class="pointer-events-auto lg:hidden relative w-32 h-32 rounded-full border-2 border-cyan-400/35 bg-slate-950/45 flex items-center justify-center shadow-lg">
     <div class="absolute inset-2 rounded-full border border-dashed border-cyan-300/20 pointer-events-none"></div>
-    <span id="joy-hint" class="text-[9px] font-bold uppercase tracking-widest text-cyan-200/65 pointer-events-none">Swim / Turn¿</span>
+    <span id="joy-hint" class="text-[9px] font-bold uppercase tracking-widest text-cyan-200/65 pointer-events-none">Swim / Turn</span>
     <div id="joy-knob" class="absolute w-12 h-12 rounded-full bg-gradient-to-br from-cyan-300/90 to-sky-500/90 border-2 border-white/75 shadow-md shadow-cyan-400/30 pointer-events-none transition-transform duration-75"></div>
   </div>
   <div class="hidden lg:block"></div>
@@ -305,8 +307,8 @@ html, body {
       <button id="btn-start" type="button" class="btn-action w-full py-3.5 rounded-2xl bg-gradient-to-r from-cyan-400 to-sky-400 hover:from-cyan-300 hover:to-sky-300 text-slate-950 font-extrabold text-sm tracking-wide shadow-lg shadow-cyan-500/25">
         DIVE INTO THE DEEP
       </button>
-      <p class="text-[11px] text-slate-400 hidden sm:block">W/S Swim µ A/D Turn · R/F Depth ³ Space Sonar ³ L Headlamp · C Mask View</p>
-      <p class="text-[11px] text-slate-400 sm:hidden">Left Stick: Swim & Turn · Up/Dive: Depth ³ Sonar & Kick on Right</p>
+      <p class="text-[11px] text-slate-400 hidden sm:block">W/S Swim · A/D Turn · R/F Depth · Space Sonar · L Headlamp · C Mask View</p>
+      <p class="text-[11px] text-slate-400 sm:hidden">Left Stick: Swim & Turn · Up/Dive: Depth · Sonar & Kick on Right</p>
     </div>
   </div>
 </div>
@@ -340,7 +342,7 @@ html, body {
         <h2 class="text-lg font-bold text-white flex items-center gap-2"><span>📖</span> Deep-Sea Field Log</h2>
         <p id="journal-subtitle" class="text-xs text-slate-400 mt-0.5">Discover marine life & ancient abyssal relics</p>
       </div>
-      <button id="btn-close-journal" type="button" class="btn-action w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center text-slate-200 font-bold">╕</button>
+      <button id="btn-close-journal" type="button" class="btn-action w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center text-slate-200 font-bold">✕</button>
     </div>
     <div class="px-5 pt-3 pb-1 flex items-center gap-2">
       <button id="tab-creatures" type="button" class="tab-btn-active btn-action flex-1 py-2 rounded-xl border border-cyan-500/25 text-xs font-bold text-cyan-200">🐋 Creatures (0/10)</button>
@@ -356,11 +358,26 @@ html, body {
 
 <!-- Pause Modal -->
 <div id="modal-pause" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
-  <div class="glass-strong rounded-3xl p-6 max-w-xs wfull text-center flex flex-col gap-3">
+  <div class="glass-strong rounded-3xl p-6 max-w-xs w-full text-center flex flex-col gap-3">
     <h2 class="text-xl font-bold text-white">Dive Paused</h2>
     <p class="text-xs text-slate-400">Catch your breath. Your diver is hovering safely at depth.</p>
     <button id="btn-resume" type="button" class="btn-action w-full py-2.5 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-bold text-sm">Resume Dive</button>
     <button id="btn-surface-rescue" type="button" class="btn-action w-full py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-amber-200 font-semibold text-xs">Emergency Lift Bag (Drops Unbanked Satchel)</button>
+    <div class="w-full rounded-2xl bg-white/[0.04] border border-cyan-500/20 p-3 flex flex-col gap-2 text-left">
+      <div class="text-[10px] font-bold uppercase tracking-widest text-cyan-300/80">Comfort &amp; Feel</div>
+      <div class="flex items-center justify-between text-xs">
+        <span class="text-slate-300">Screen Shake</span>
+        <button id="btn-opt-shake" type="button" class="btn-action px-2.5 py-1 rounded-lg bg-cyan-400/20 border border-cyan-400/40 text-cyan-100 mono text-[11px] font-bold">100%</button>
+      </div>
+      <div class="flex items-center justify-between text-xs">
+        <span class="text-slate-300">Reduce Flash</span>
+        <button id="btn-opt-flash" type="button" class="btn-action px-2.5 py-1 rounded-lg bg-white/10 border border-white/15 text-slate-200 mono text-[11px] font-bold">OFF</button>
+      </div>
+      <div class="flex items-center justify-between text-xs">
+        <span class="text-slate-300">Reduce Motion</span>
+        <button id="btn-opt-motion" type="button" class="btn-action px-2.5 py-1 rounded-lg bg-white/10 border border-white/15 text-slate-200 mono text-[11px] font-bold">OFF</button>
+      </div>
+    </div>
     <button id="btn-new-expedition" type="button" class="btn-action w-full py-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/30 text-rose-200 font-semibold text-xs">Reset Full Expedition</button>
   </div>
 </div>
