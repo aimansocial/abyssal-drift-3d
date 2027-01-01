@@ -425,4 +425,22 @@ renderer.setSize(W, H);
 camera.aspect = W / H;
 camera.updateProjectionMatrix();
 overlayCanvas.width = Math.floor(W * dpr);
-overlayCanvas.height = Math.noor(H * dpr);
+overlayCanvas.height = Math.floor(H * dpr);
+octx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+function loop(now) {
+const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+lastTime = now;
+update(dt);
+renderer.render(scene, camera);
+renderOverlay();
+rafId = requestAnimationFrame(loop);
+}
+window.addEventListener('resize', resize);
+window.onload = () => {
+generateWorld();
+resize();
+lastTime = performance.now();
+if (rafId) cancelAnimationFrame(rafId);
+rafId = requestAnimationFrame(loop);
+};
