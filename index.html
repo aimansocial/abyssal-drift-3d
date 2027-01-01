@@ -240,7 +240,7 @@ box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65) !important;
 <div class="w-px h-5 bg-cyan-500/20 hidden sm:block"></div>
 <div class="hidden sm:flex flex-col items-end leading-tight">
 <span class="text-[8px] uppercase tracking-wider text-slate-400">BIO</span>
-<span id="hud-species" class="mono font-bold text-emerald-300 text-[11px] sm:text-xs">0/10</span>
+<span id="hud-species" class="mono font-bold text-emerald-300 text-[11px] sm:text-xs">0/110</span>
 </div>
 <div class="w-px h-5 bg-cyan-500/20 hidden sm:block"></div>
 <div class="hidden sm:flex flex-col items-end leading-tight">
@@ -397,10 +397,19 @@ DIVE INTO THE DEEP
 </div>
 <button id="btn-close-journal" type="button" class="btn-action w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-slate-200 font-bold">✕</button>
 </div>
-<div class="px-4 pt-2.5 pb-1 flex items-center gap-2">
-<button id="tab-creatures" type="button" class="tab-btn-active btn-action flex-1 py-1.5 rounded-xl border border-cyan-500/25 text-[11px] font-bold text-cyan-200">🐋 Creatures (0/10)</button>
-<button id="tab-landmarks" type="button" class="btn-action flex-1 py-1.5 rounded-xl border border-white/10 bg-white/5 text-[11px] font-bold text-slate-300">⚓ Deep Sites (0/8)</button>
-<button id="tab-relics" type="button" class="btn-action flex-1 py-1.5 rounded-xl border border-white/10 bg-white/5 text-[11px] font-bold text-slate-300">🏺 Relics (0/14)</button>
+<div class="px-4 pt-2.5 pb-1 flex flex-wrap items-center gap-1.5">
+<button id="tab-fish" type="button" class="tab-btn-active btn-action flex-1 min-w-[96px] py-1.5 rounded-xl border border-cyan-500/25 text-[10px] sm:text-[11px] font-bold text-cyan-200">🐠 Fish (0/100)</button>
+<button id="tab-creatures" type="button" class="btn-action flex-1 min-w-[96px] py-1.5 rounded-xl border border-white/10 bg-white/5 text-[10px] sm:text-[11px] font-bold text-slate-300">🐋 Apex (0/10)</button>
+<button id="tab-landmarks" type="button" class="btn-action flex-1 min-w-[92px] py-1.5 rounded-xl border border-white/10 bg-white/5 text-[10px] sm:text-[11px] font-bold text-slate-300">⚓ Sites (0/8)</button>
+<button id="tab-relics" type="button" class="btn-action flex-1 min-w-[84px] py-1.5 rounded-xl border border-white/10 bg-white/5 text-[10px] sm:text-[11px] font-bold text-slate-300">🏺 Relics (0/14)</button>
+</div>
+<div id="journal-fish-filters" class="px-4 pt-1.5 pb-0.5 flex flex-wrap items-center gap-1.5">
+<button type="button" data-fish-filter="all" class="fish-filter-btn tab-btn-active px-2.5 py-1 rounded-lg border border-cyan-400/35 text-[10px] font-bold text-cyan-200">All (100)</button>
+<button type="button" data-fish-filter="0" class="fish-filter-btn px-2.5 py-1 rounded-lg border border-white/10 bg-white/5 text-[10px] font-bold text-slate-300">☀️ Shallows</button>
+<button type="button" data-fish-filter="1" class="fish-filter-btn px-2.5 py-1 rounded-lg border border-white/10 bg-white/5 text-[10px] font-bold text-slate-300">🌊 Twilight</button>
+<button type="button" data-fish-filter="2" class="fish-filter-btn px-2.5 py-1 rounded-lg border border-white/10 bg-white/5 text-[10px] font-bold text-slate-300">🌑 Midnight</button>
+<button type="button" data-fish-filter="3" class="fish-filter-btn px-2.5 py-1 rounded-lg border border-white/10 bg-white/5 text-[10px] font-bold text-slate-300">🕳️ Hadal</button>
+<button type="button" data-fish-filter="4" class="fish-filter-btn px-2.5 py-1 rounded-lg border border-white/10 bg-white/5 text-[10px] font-bold text-slate-300">🌋 Rift</button>
 </div>
 <div id="journal-grid" class="p-3.5 overflow-y-auto scroll-thin grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
 <div class="px-4 py-2.5 border-t border-cyan-500/20 flex items-center justify-between text-xs text-slate-400">
@@ -459,6 +468,7 @@ DIVE INTO THE DEEP
 </div>
 </div>
 <script src="js/textures.js"></script>
+<script src="js/fish_species.js"></script>
 <script src="js/world.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/engine.js"></script>
